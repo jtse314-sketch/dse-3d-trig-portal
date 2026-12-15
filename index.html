@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE 3D Trigonometry Interactive Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .tab-btn[aria-selected="false"] {
+      background-color: #ffffff;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .visualizer-frame {
+      width: 100%;
+      height: 820px;
+      border: 0;
+      border-radius: 0.75rem;
+      background: #ffffff;
+    }
+    @media (max-width: 768px) {
+      .visualizer-frame {
+        height: 980px;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Top Header -->
+    <header class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6 mb-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-2">
+            <span>HKDSE Compulsory Part</span>
+            <span>•</span>
+            <span>2D-Triangle Extraction Method</span>
+          </div>
+          <h1 id="portal-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            HKDSE 3D Trigonometry Interactive Lab
+          </h1>
+          <p id="portal-subtitle" class="text-sm text-slate-600 mt-1">
+            Explore 3D geometry step-by-step using HKDSE 2D-triangle methods — rotate, zoom, and submit tricky questions.
+          </p>
+        </div>
+
+        <!-- 3-Tab Switcher -->
+        <nav class="flex flex-wrap gap-2" role="tablist" aria-label="Portal sections">
+          <button
+            id="tab-btn-teacher"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-teacher"
+            class="tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer"
+            onclick="switchTab('teacher')"
+          >
+            <span>📘</span>
+            <span>Teacher's Picks</span>
+            <span id="count-teacher" class="px-1.5 py-0.5 text-xs rounded-md bg-white/20 font-bold">1</span>
+          </button>
+
+          <button
+            id="tab-btn-student"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-student"
+            class="tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer"
+            onclick="switchTab('student')"
+          >
+            <span>💡</span>
+            <span>Learning Difficulties</span>
+            <span id="count-student" class="px-1.5 py-0.5 text-xs rounded-md bg-slate-100 text-slate-700 font-bold">0</span>
+          </button>
+
+          <button
+            id="tab-btn-submit"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-submit"
+            class="tab-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer"
+            onclick="switchTab('submit')"
+          >
+            <span>📸</span>
+            <span>Submit a Question</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- TAB 1: TEACHER'S CURATED LIBRARY -->
+    <section id="panel-teacher" role="tabpanel" aria-labelledby="tab-btn-teacher" class="space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <label for="teacher-selector" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Select a Teacher-Prepared Question
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select
+                id="teacher-selector"
+                class="w-full sm:max-w-md rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                onchange="loadTeacherQuestion(this.value)"
+              ></select>
+              <a
+                id="teacher-open-new"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 whitespace-nowrap"
+              >
+                <span>↗</span>
+                <span>Open Full Screen</span>
+              </a>
+            </div>
+          </div>
+
+          <div id="teacher-meta" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <p id="teacher-desc" class="text-xs sm:text-sm text-slate-600 mt-2.5"></p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <iframe
+          id="teacher-iframe"
+          class="visualizer-frame"
+          title="Teacher-prepared 3D Trigonometry Visualizer"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+
+    <!-- TAB 2: STUDENTS' LEARNING DIFFICULTIES -->
+    <section id="panel-student" role="tabpanel" aria-labelledby="tab-btn-student" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Students' Learning Difficulties</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Questions submitted by students are automatically converted by AI into interactive 3D visualizers and added here (anonymously).
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              id="student-search"
+              type="search"
+              placeholder="Search topic or keyword..."
+              class="w-full md:w-64 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              oninput="renderStudentList()"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- List View -->
+      <div id="student-list-container"></div>
+
+      <!-- Active Student Visualizer View -->
+      <div id="student-viewer-container" class="hidden space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              onclick="closeStudentViewer()"
+              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+            >
+              ← Back to List
+            </button>
+            <div class="min-w-0">
+              <h3 id="student-active-title" class="text-sm sm:text-base font-bold text-slate-900 truncate"></h3>
+              <p id="student-active-note" class="text-xs text-slate-600 truncate"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="student-active-badge"></span>
+            <a
+              id="student-open-new"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+            >
+              ↗ Full Screen
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <iframe
+            id="student-iframe"
+            class="visualizer-frame"
+            title="Student-submitted 3D Trigonometry Visualizer"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUBMIT A QUESTION -->
+    <section id="panel-submit" role="tabpanel" aria-labelledby="tab-btn-submit" class="hidden space-y-5">
+      <!-- Optional Google Form Container (shown automatically if googleFormEmbedUrl is configured) -->
+      <div id="google-form-wrapper" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Submit Your 3D Math Question</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+          Upload a clear photo of your question below. Our AI assistant will build a 3D interactive solution and add it to the <strong>Learning Difficulties</strong> tab.
+        </p>
+        <iframe id="google-form-iframe" class="w-full h-[760px] rounded-xl border border-slate-200" frameborder="0"></iframe>
+      </div>
+
+      <!-- Email Submission Workflow (Works Immediately with Gmail Automation) -->
+      <div id="email-submit-wrapper" class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-6">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-3">
+            <span>🤖</span>
+            <span>Automated AI 3D Solution Pipeline</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Stuck on a 3D Trigonometry Question?</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Fill in the details below, tap <strong>Open Email &amp; Attach Photo</strong>, and snap a picture of your question. Our AI monitors this inbox, creates an interactive 3D visualizer, and automatically adds it to <strong>Tab 2 (Learning Difficulties)</strong>!
+          </p>
+
+          <form id="submit-helper-form" class="mt-5 space-y-4" onsubmit="openMailto(event)">
+            <div>
+              <label for="q-source" class="block text-xs font-semibold text-slate-700 mb-1">
+                Question Title / Source <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="q-source"
+                type="text"
+                required
+                placeholder="e.g., Ex 10B Q14, 2023 Mock Paper 1 Q17, Worksheet Q3"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label for="q-stuck" class="block text-xs font-semibold text-slate-700 mb-1">
+                Which part are you stuck on? <span class="text-rose-500">*</span>
+              </label>
+              <textarea
+                id="q-stuck"
+                rows="3"
+                required
+                placeholder="e.g., I don't know how to identify the angle between plane VAB and the horizontal ground, or how to find the height of V."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              ></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="q-topic" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Topic (Optional)
+                </label>
+                <select
+                  id="q-topic"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="General 3D Trigonometry">General 3D Trigonometry</option>
+                  <option value="Angle between Line and Plane">Angle between Line and Plane</option>
+                  <option value="Angle between Two Planes">Angle between Two Planes</option>
+                  <option value="Paper Folding">Paper Folding</option>
+                  <option value="Shortest Distance / Height">Shortest Distance / Height</option>
+                  <option value="Bearing & 3D">True Bearing &amp; 3D</option>
+                </select>
+              </div>
+              <div>
+                <label for="q-nickname" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Class / Nickname (Optional — kept anonymous)
+                </label>
+                <input
+                  id="q-nickname"
+                  type="text"
+                  placeholder="e.g., 5A Student"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-2.5">
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer inline-flex items-center gap-2"
+              >
+                <span>✉️</span>
+                <span>Open Email &amp; Attach Photo</span>
+              </button>
+              <button
+                type="button"
+                onclick="copyEmailDetails()"
+                class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer inline-flex items-center gap-2"
+              >
+                <span>📋</span>
+                <span id="copy-btn-label">Copy Email Details</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            <strong>Direct submission address:</strong>
+            <code id="display-email" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-blue-700 font-semibold"></code>
+            · Subject tag:
+            <code id="display-prefix" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-semibold"></code>
+          </div>
+        </div>
+
+        <!-- Student Photo Tips -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">📷 How to Take a Good Photo</h3>
+            <ol class="space-y-2.5 text-xs sm:text-sm text-slate-600 list-decimal list-inside">
+              <li>Include the <strong>full question text</strong> (all given lengths and angles) AND the <strong>diagram</strong>.</li>
+              <li>Hold your phone flat above the page in good lighting so vertex labels (<em>A, B, C, V</em>&hellip;) are sharp.</li>
+              <li>Attach the photo to the pre-filled email and hit <strong>Send</strong>!</li>
+            </ol>
+          </div>
+
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-blue-900 mb-2">⚡ What Happens Next?</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-blue-800">
+              <li>1. Our AI detects your email and reads the question photo.</li>
+              <li>2. It solves the problem strictly using <strong>HKDSE 2D-triangle methods</strong> (sine/cosine rule, Pythagoras, Heron's formula — no 3D vectors).</li>
+              <li>3. It generates an interactive 3D model and automatically adds it to <strong>Tab 2 (Learning Difficulties)</strong> with an <em>AI Draft</em> badge until your teacher verifies it.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      HKDSE 3D Trigonometry Interactive Lab · 2D-Triangle Extraction Method · Built for Classroom &amp; Self-Study
+    </footer>
+  </div>
+
+  <script src="questions.js"></script>
+  <script>
+    let portalData = null;
+
+    function getVotes() {
+      try {
+        return JSON.parse(localStorage.getItem('dse3d_votes') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function toggleVote(id, ev) {
+      ev.stopPropagation();
+      const votes = getVotes();
+      votes[id] = !votes[id];
+      try {
+        localStorage.setItem('dse3d_votes', JSON.stringify(votes));
+      } catch {}
+      renderStudentList();
+    }
+
+    function switchTab(tab) {
+      const tabs = ['teacher', 'student', 'submit'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('tab-btn-' + t);
+        const panel = document.getElementById('panel-' + t);
+        const active = t === tab;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        panel.classList.toggle('hidden', !active);
+      });
+    }
+
+    function renderBadges(topics, status) {
+      const statusHtml = status === 'verified'
+        ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Teacher Verified</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">🤖 AI Draft (Pending Check)</span>';
+      const topicHtml = (topics || []).map(tp =>
+        `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${tp}</span>`
+      ).join('');
+      return statusHtml + topicHtml;
+    }
+
+    function loadTeacherQuestion(id) {
+      const q = (portalData.teacherQuestions || []).find(item => item.id === id) || portalData.teacherQuestions[0];
+      if (!q) return;
+      document.getElementById('teacher-selector').value = q.id;
+      document.getElementById('teacher-desc').textContent = q.subtitle || '';
+      document.getElementById('teacher-meta').innerHTML = renderBadges(q.topics, q.status);
+      document.getElementById('teacher-iframe').src = q.file;
+      document.getElementById('teacher-open-new').href = q.file;
+    }
+
+    function renderStudentList() {
+      const container = document.getElementById('student-list-container');
+      const query = (document.getElementById('student-search').value || '').trim().toLowerCase();
+      const list = (portalData.studentQuestions || []).filter(q => {
+        if (!query) return true;
+        const hay = `${q.title} ${q.subtitle || ''} ${q.stuckNote || ''} ${(q.topics || []).join(' ')}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 sm:p-12 text-center">
+            <div class="text-4xl mb-3">📐</div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">No student questions yet</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto mt-1">
+              Have a tricky 3D trigonometry question from your homework or past paper? Snap a photo in <strong>Tab 3</strong> and our AI will build an interactive 3D visualizer here!
+            </p>
+            <button
+              onclick="switchTab('submit')"
+              class="mt-5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer"
+            >
+              📸 Submit the First Question
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const votes = getVotes();
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${list.map(q => {
+            const voted = !!votes[q.id];
+            const baseCount = Number(q.meTooCount || 0) + (voted ? 1 : 0);
+            return `
+              <article
+                onclick="openStudentViewer('${q.id}')"
+                class="bg-white border border-slate-200 hover:border-blue-400 hover:shadow-md transition rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                    ${renderBadges(q.topics, q.status)}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${q.title}</h3>
+                  ${q.stuckNote ? `<p class="text-xs text-slate-600 mt-1.5 bg-slate-50 border border-slate-100 rounded-lg p-2"><strong>Stuck on:</strong> ${q.stuckNote}</p>` : ''}
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
+                  <span>Added ${q.addedAt || ''}</span>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onclick="toggleVote('${q.id}', event)"
+                      class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${voted ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}"
+                    >
+                      👍 Me too (${baseCount})
+                    </button>
+                    <span class="font-semibold text-blue-600">Open 3D →</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openStudentViewer(id) {
+      const q = (portalData.studentQuestions || []).find(item => item.id === id);
+      if (!q) return;
+      document.getElementById('student-list-container').classList.add('hidden');
+      document.getElementById('student-viewer-container').classList.remove('hidden');
+      document.getElementById('student-active-title').textContent = q.title;
+      document.getElementById('student-active-note').textContent = q.stuckNote ? `Student question: ${q.stuckNote}` : (q.subtitle || '');
+      document.getElementById('student-active-badge').innerHTML = renderBadges([], q.status);
+      document.getElementById('student-iframe').src = q.file;
+      document.getElementById('student-open-new').href = q.file;
+    }
+
+    function closeStudentViewer() {
+      document.getElementById('student-viewer-container').classList.add('hidden');
+      document.getElementById('student-list-container').classList.remove('hidden');
+      document.getElementById('student-iframe').src = 'about:blank';
+    }
+
+    function buildEmailPayload() {
+      const email = portalData.submissionEmail || 'jtse314@gmail.com';
+      const prefix = portalData.submissionSubjectPrefix || '[3D Math]';
+      const source = document.getElementById('q-source').value.trim() || '3D Trig Question';
+      const stuck = document.getElementById('q-stuck').value.trim();
+      const topic = document.getElementById('q-topic').value;
+      const nick = document.getElementById('q-nickname').value.trim() || 'Anonymous Student';
+
+      const subject = `${prefix} ${source}`;
+      const body = [
+        `Question Source: ${source}`,
+        `Topic: ${topic}`,
+        `Student (kept anonymous): ${nick}`,
+        ``,
+        `What I am stuck on:`,
+        stuck || '(Please see attached photo)',
+        ``,
+        `[Remember to attach your clear photo of the question & diagram before sending!]`
+      ].join('\n');
+
+      return { email, subject, body };
+    }
+
+    function openMailto(ev) {
+      ev.preventDefault();
+      const { email, subject, body } = buildEmailPayload();
+      const url = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = url;
+    }
+
+    async function copyEmailDetails() {
+      const { email, subject, body } = buildEmailPayload();
+      const text = `To: ${email}\nSubject: ${subject}\n\n${body}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        const label = document.getElementById('copy-btn-label');
+        label.textContent = 'Copied!';
+        setTimeout(() => { label.textContent = 'Copy Email Details'; }, 1800);
+      } catch {
+        alert(text);
+      }
+    }
+
+    async function initPortal() {
+      try {
+        const resp = await fetch('questions.json?t=' + Date.now());
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        portalData = await resp.json();
+      } catch {
+        portalData = window.PORTAL_DATA_FALLBACK;
+      }
+
+      document.getElementById('portal-title').textContent = portalData.portalTitle;
+      document.getElementById('portal-subtitle').textContent = portalData.portalSubtitle;
+      document.getElementById('count-teacher').textContent = (portalData.teacherQuestions || []).length;
+      document.getElementById('count-student').textContent = (portalData.studentQuestions || []).length;
+
+      document.getElementById('display-email').textContent = portalData.submissionEmail || '';
+      document.getElementById('display-prefix').textContent = portalData.submissionSubjectPrefix || '[3D Math]';
+
+      if (portalData.googleFormEmbedUrl) {
+        document.getElementById('google-form-wrapper').classList.remove('hidden');
+        document.getElementById('google-form-iframe').src = portalData.googleFormEmbedUrl;
+      }
+
+      const sel = document.getElementById('teacher-selector');
+      sel.innerHTML = (portalData.teacherQuestions || []).map(q =>
+        `<option value="${q.id}">${q.title}${q.paper ? ' (' + q.paper + ')' : ''}</option>`
+      ).join('');
+
+      if ((portalData.teacherQuestions || []).length > 0) {
+        loadTeacherQuestion(portalData.teacherQuestions[0].id);
+      }
+
+      renderStudentList();
+    }
+
+    initPortal();
+  </script>
+</body>
+</html>

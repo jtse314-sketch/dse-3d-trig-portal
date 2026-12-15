@@ -1,0 +1,4 @@
+# Keep raw student photos private (never publish to GitHub Pages)
+inbox/
+.DS_Store
+Thumbs.db

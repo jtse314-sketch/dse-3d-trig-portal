@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE CE 2009 Mathematics — Question 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-radius: 0.75rem;
+    }
+    @media (max-width: 640px) {
+      #canvas-wrap {
+        height: 340px;
+      }
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .v-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .step-btn {
+      transition: all 0.15s ease;
+    }
+    .step-btn.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Header Banner -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900">HKDSE CE 2009 Mathematics — Question 6</h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Horizontal ground contains $\triangle ABC$ with $D$ on $AB$; triangular plates $\triangle ABE$ &amp; $\triangle CDE$; $CE \perp \text{plane } ABE$.
+          </p>
+        </div>
+        <span id="defaults-badge" class="self-start sm:self-center inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+          <span>✓</span> Defaults restored
+        </span>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: 3D Viewport + Controls + Sliders -->
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="text-xs sm:text-sm font-bold text-slate-800">
+              3D Model <span class="font-normal text-slate-500">(drag to rotate · scroll/pinch to zoom)</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setCameraPreset('default')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer">3D Default</button>
+              <button onclick="setCameraPreset('top')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer">Top View</button>
+              <button onclick="setCameraPreset('front')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer">Side (CEN)</button>
+            </div>
+          </div>
+
+          <div id="canvas-wrap">
+            <div id="label-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          </div>
+
+          <!-- Legend & Toggles -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-slate-600">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-400 inline-block"></span>Plate $ABE$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>Plate $CDE$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-600 inline-block"></span>$CE$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span>Vertical $\triangle CEN$</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chk-labels" type="checkbox" checked onchange="updateScene()" class="rounded accent-blue-600" />
+                <span>Labels</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chk-aux" type="checkbox" checked onchange="updateScene()" class="rounded accent-blue-600" />
+                <span>Auxiliaries ($N, F$)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chk-wire" type="checkbox" onchange="updateScene()" class="rounded accent-blue-600" />
+                <span>Wireframe</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Sliders -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Dynamic Givens (Live Recompute)</h2>
+              <p class="text-xs text-slate-500">Adjust lengths or angle to see how the 3D solid &amp; answers update.</p>
+            </div>
+            <button onclick="restoreDefaults()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+              Restore Defaults
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>$AC$ (cm)</span><span id="val-AC" class="text-blue-700">28.0</span></div>
+              <input id="sl-AC" type="range" min="18" max="45" step="0.5" value="28" oninput="onSliderChange()" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>$BC$ (cm)</span><span id="val-BC" class="text-blue-700">25.0</span></div>
+              <input id="sl-BC" type="range" min="15" max="38" step="0.5" value="25" oninput="onSliderChange()" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>$BD$ (cm)</span><span id="val-BD" class="text-blue-700">6.0</span></div>
+              <input id="sl-BD" type="range" min="1" max="28" step="0.5" value="6" oninput="onSliderChange()" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>$BE$ (cm)</span><span id="val-BE" class="text-blue-700">24.0</span></div>
+              <input id="sl-BE" type="range" min="14" max="37" step="0.5" value="24" oninput="onSliderChange()" class="w-full accent-blue-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <div class="flex justify-between font-semibold mb-1"><span>$\angle ABC$ ($^\circ$)</span><span id="val-ang" class="text-blue-700">57.0°</span></div>
+              <input id="sl-ang" type="range" min="30" max="78" step="0.5" value="57" oninput="onSliderChange()" class="w-full accent-blue-600" />
+            </div>
+          </div>
+          <p id="clamp-note" class="hidden mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5"></p>
+        </div>
+      </div>
+
+      <!-- Right: Pedagogical Steps + Answers + 2D Extracted Working -->
+      <div class="lg:col-span-5 space-y-4 min-w-0">
+        <!-- Step Selector -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-slate-900">2D-Triangle Steps (One by One)</h2>
+            <div class="flex gap-1.5">
+              <button onclick="prevStep()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold cursor-pointer">← Prev</button>
+              <button onclick="nextStep()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Next →</button>
+              <button onclick="showAllSteps()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold cursor-pointer">Show all</button>
+              <button onclick="resetSteps()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <div id="step-buttons" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Working & 2D Cutout Panel -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <h3 id="work-title" class="text-sm font-bold text-slate-900 mb-2">Select a step above</h3>
+          <div id="svg-cutout" class="mb-3 flex justify-center"></div>
+          <div id="work-body" class="text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+            Click any step (1–6) to isolate its 2D triangle in the 3D view and see the HKDSE working using sine/cosine rule, Pythagoras' Theorem, and area formulas only.
+          </div>
+        </div>
+
+        <!-- Answers Summary -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-2.5">Answers Summary</h3>
+          <div id="answers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const DEFAULTS = { AC: 28, BC: 25, BD: 6, BE: 24, angDeg: 57 };
+    let state = { ...DEFAULTS };
+    let currentStep = 0; // 0 = overview, 1..6 = steps
+    let unlocked = new Set();
+
+    const STEP_META = [
+      { id: 1, label: 'Ground △BCD → CD (Cosine Rule)' },
+      { id: 2, label: 'Ground △ABC → ∠BAC, AB & Area' },
+      { id: 3, label: 'Right △BEC → CE (Pythagoras)' },
+      { id: 4, label: 'Foot N on AB & Vertical Plane CEN' },
+      { id: 5, label: 'Altitude EF in △CEN → Height of E' },
+      { id: 6, label: 'Part (b): Angle between DE & Ground' }
+    ];
+
+    // --- Three.js Setup ---
+    const wrap = document.getElementById('canvas-wrap');
+    const labelLayer = document.getElementById('label-layer');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, 1.5, 0.1, 500);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    wrap.insertBefore(renderer.domElement, labelLayer);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+    dirLight.position.set(25, 45, 30);
+    scene.add(dirLight);
+
+    const grid = new THREE.GridHelper(90, 30, 0xcbd5e1, 0xe2e8f0);
+    grid.position.set(14, -0.02, 10);
+    scene.add(grid);
+
+    const root = new THREE.Group();
+    scene.add(root);
+
+    let labelAnchors = [];
+
+    function resizeRenderer() {
+      const w = wrap.clientWidth || 320;
+      const h = wrap.clientHeight || 340;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    new ResizeObserver(resizeRenderer).observe(wrap);
+    resizeRenderer();
+
+    // --- Pure HKDSE Geometry Calculation (with internal 3D coords for rendering) ---
+    function computeGeometry() {
+      let { AC, BC, BD, BE, angDeg } = state;
+      const notes = [];
+      const rad = angDeg * Math.PI / 180;
+      const sinB = Math.sin(rad);
+      const cosB = Math.cos(rad);
+
+      // Ensure valid triangle ABC with acute ∠BAC (AC > BC * sinB)
+      const minAC = BC * sinB + 0.5;
+      if (AC < minAC) {
+        AC = Math.ceil(minAC * 2) / 2;
+        notes.push(`AC adjusted to ${AC.toFixed(1)} cm so △ABC exists.`);
+      }
+
+      const BN = BC * cosB;
+      const CN = BC * sinB;
+
+      // Ensure CE = sqrt(BC^2 - BE^2) < CN so E is above the ground (BE > BN)
+      const minBE = Math.max(5, Math.ceil((BN + 0.5) * 2) / 2);
+      const maxBE = Math.max(minBE, Math.floor((BC - 0.5) * 2) / 2);
+      if (BE < minBE) {
+        BE = minBE;
+        notes.push(`BE clamped ≥ ${minBE.toFixed(1)} cm so CE < CN.`);
+      } else if (BE > maxBE) {
+        BE = maxBE;
+        notes.push(`BE clamped < BC (${maxBE.toFixed(1)} cm).`);
+      }
+
+      // Sine rule for ∠BAC
+      const sinA = (BC * sinB) / AC;
+      const angARad = Math.asin(Math.min(1, Math.max(-1, sinA)));
+      const angADeg = angARad * 180 / Math.PI;
+      const angCRad = Math.PI - rad - angARad;
+      const AB = (AC * Math.sin(angCRad)) / sinB;
+
+      // Clamp BD < AB
+      const maxBD = Math.max(1, Math.floor((AB - 0.5) * 2) / 2);
+      if (BD > maxBD) {
+        BD = maxBD;
+        notes.push(`BD clamped < AB (${maxBD.toFixed(1)} cm).`);
+      }
+
+      const CD = Math.sqrt(BC * BC + BD * BD - 2 * BC * BD * cosB);
+      const areaABC = 0.5 * AB * BC * sinB;
+      const CE = Math.sqrt(Math.max(0, BC * BC - BE * BE));
+      const EN = Math.sqrt(Math.max(0, CN * CN - CE * CE));
+      const h = (CE * EN) / CN;
+
+      // Internal 3D coordinates (Y-up, B at origin, BA along +X, C at +Z)
+      const CF = (CE * CE) / CN;
+      const NF = CN - CF;
+
+      const B = new THREE.Vector3(0, 0, 0);
+      const A = new THREE.Vector3(AB, 0, 0);
+      const D = new THREE.Vector3(BD, 0, 0);
+      const N = new THREE.Vector3(BN, 0, 0);
+      const C = new THREE.Vector3(BN, 0, CN);
+      const F = new THREE.Vector3(BN, 0, NF);
+      const E = new THREE.Vector3(BN, h, NF);
+
+      const DF = D.distanceTo(F);
+      const DE = D.distanceTo(E);
+      const angEDF = Math.atan2(h, DF) * 180 / Math.PI;
+      const cosCDE = (CD * CD + DE * DE - CE * CE) / (2 * CD * DE);
+      const angCDE = Math.acos(Math.min(1, Math.max(-1, cosCDE))) * 180 / Math.PI;
+
+      return {
+        AC, BC, BD, BE, angDeg, AB, CD, angADeg, areaABC, CE, BN, CN, EN, h,
+        DF, DE, angEDF, angCDE, notes,
+        pts: { A, B, C, D, E, N, F }
+      };
+    }
+
+    // --- 3D Helpers ---
+    function clearGroup(g) {
+      while (g.children.length) {
+        const c = g.children[0];
+        g.remove(c);
+        if (c.geometry) c.geometry.dispose();
+        if (c.material) {
+          if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+          else c.material.dispose();
+        }
+      }
+    }
+
+    function addLine(p1, p2, color, dashed = false) {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({ color, dashSize: 0.9, gapSize: 0.55 })
+        : new THREE.LineBasicMaterial({ color });
+      const line = new THREE.Line(geo, mat);
+      if (dashed) line.computeLineDistances();
+      root.add(line);
+      return line;
+    }
+
+    function addThickEdge(p1, p2, color, radius = 0.14) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 1e-4) return;
+      const geo = new THREE.CylinderGeometry(radius, radius, len, 10);
+      const mat = new THREE.MeshBasicMaterial({ color });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      root.add(mesh);
+    }
+
+    function addFace(p1, p2, p3, color, opacity = 0.28, wireframe = false) {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2, p3]);
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshLambertMaterial({
+        color,
+        transparent: true,
+        opacity,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        wireframe
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      root.add(mesh);
+    }
+
+    function addPoint(p, color, r = 0.42) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 16, 16),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      mesh.position.copy(p);
+      root.add(mesh);
+    }
+
+    function addRightAngleMarker(corner, pA, pB, color, size = 1.6) {
+      const u = new THREE.Vector3().subVectors(pA, corner).normalize().multiplyScalar(size);
+      const v = new THREE.Vector3().subVectors(pB, corner).normalize().multiplyScalar(size);
+      const p1 = corner.clone().add(u);
+      const p2 = corner.clone().add(u).add(v);
+      const p3 = corner.clone().add(v);
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2, p3]);
+      root.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color })));
+    }
+
+    function addAngleArc(vertex, p1, p2, color, radius = 3.2) {
+      const u = new THREE.Vector3().subVectors(p1, vertex).normalize();
+      const v = new THREE.Vector3().subVectors(p2, vertex).normalize();
+      const pts = [];
+      const steps = 18;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const dir = u.clone().lerp(v, t).normalize().multiplyScalar(radius);
+        pts.push(vertex.clone().add(dir));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      root.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color })));
+    }
+
+    function build3D(g) {
+      clearGroup(root);
+      labelAnchors = [];
+      const { A, B, C, D, E, N, F } = g.pts;
+      const showAux = document.getElementById('chk-aux').checked || currentStep >= 4;
+      const wire = document.getElementById('chk-wire').checked;
+
+      const dim = currentStep > 0 ? 0.12 : 0.28;
+
+      // Ground triangle ABC
+      addFace(A, B, C, 0x94a3b8, currentStep === 2 ? 0.34 : 0.14, wire);
+      // Plate ABE
+      addFace(A, B, E, 0x3b82f6, currentStep === 0 ? 0.28 : dim, wire);
+      // Plate CDE
+      addFace(C, D, E, 0xf59e0b, currentStep === 0 ? 0.28 : dim, wire);
+
+      // Base edges
+      addLine(A, B, 0x1e293b);
+      addLine(B, C, 0x1e293b);
+      addLine(A, C, 0x64748b, true);
+      addLine(C, D, 0xb45309);
+      addLine(A, E, 0x2563eb);
+      addLine(B, E, 0x2563eb);
+      addLine(D, E, 0xd97706);
+      addThickEdge(C, E, 0xdc2626, 0.13);
+
+      // Step-specific highlights (2D Triangle Isolation)
+      if (currentStep === 1) {
+        addFace(B, C, D, 0xf59e0b, 0.42, false);
+        addThickEdge(B, C, 0xd97706, 0.2);
+        addThickEdge(B, D, 0xd97706, 0.2);
+        addThickEdge(C, D, 0xd97706, 0.22);
+        addAngleArc(B, D, C, 0xd97706, 3.5);
+      } else if (currentStep === 2) {
+        addFace(A, B, C, 0x3b82f6, 0.35, false);
+        addThickEdge(A, B, 0x2563eb, 0.2);
+        addThickEdge(B, C, 0x2563eb, 0.2);
+        addThickEdge(A, C, 0x2563eb, 0.2);
+        addAngleArc(A, B, C, 0x2563eb, 4.2);
+        addAngleArc(B, A, C, 0x2563eb, 3.5);
+      } else if (currentStep === 3) {
+        addFace(B, E, C, 0xef4444, 0.36, false);
+        addThickEdge(B, E, 0xdc2626, 0.2);
+        addThickEdge(E, C, 0xdc2626, 0.22);
+        addThickEdge(B, C, 0xdc2626, 0.2);
+        addRightAngleMarker(E, B, C, 0xdc2626, 1.8);
+      } else if (currentStep === 4) {
+        addFace(C, E, N, 0x10b981, 0.36, false);
+        addThickEdge(B, N, 0x059669, 0.18);
+        addThickEdge(C, N, 0x059669, 0.2);
+        addThickEdge(E, N, 0x059669, 0.18);
+        addRightAngleMarker(N, B, C, 0x059669, 1.6);
+      } else if (currentStep === 5) {
+        addFace(C, E, N, 0x10b981, 0.4, false);
+        addThickEdge(C, E, 0xdc2626, 0.2);
+        addThickEdge(E, N, 0x059669, 0.2);
+        addThickEdge(C, N, 0x059669, 0.2);
+        addThickEdge(E, F, 0x9333ea, 0.22);
+        addRightAngleMarker(E, C, N, 0x059669, 1.6);
+        addRightAngleMarker(F, E, C, 0x9333ea, 1.4);
+      } else if (currentStep === 6) {
+        addFace(E, D, F, 0x9333ea, 0.38, false);
+        addThickEdge(D, E, 0x9333ea, 0.2);
+        addThickEdge(D, F, 0x9333ea, 0.22);
+        addThickEdge(E, F, 0x9333ea, 0.22);
+        addRightAngleMarker(F, E, D, 0x9333ea, 1.5);
+        addAngleArc(D, F, E, 0x9333ea, 3.8); // True angle ∠EDF
+        addAngleArc(D, C, E, 0xd97706, 5.0); // Misconception ∠CDE
+      }
+
+      // Auxiliaries (N, F, CN, EN, EF)
+      if (showAux) {
+        if (currentStep !== 4 && currentStep !== 5) {
+          addFace(C, E, N, 0x10b981, 0.18, wire);
+        }
+        addLine(C, N, 0x059669, currentStep < 4);
+        addLine(E, N, 0x059669, true);
+        addLine(E, F, 0x9333ea);
+        if (currentStep === 6) addLine(D, F, 0x9333ea);
+        addPoint(N, 0x059669, 0.38);
+        addPoint(F, 0x9333ea, 0.42);
+        labelAnchors.push({ pos: N, text: 'N', color: '#047857' });
+        labelAnchors.push({ pos: F, text: 'F', color: '#7e22ce' });
+      }
+
+      // Core points
+      addPoint(A, 0x0f172a);
+      addPoint(B, 0x0f172a);
+      addPoint(C, 0x0f172a);
+      addPoint(D, 0x0f172a);
+      addPoint(E, 0xdc2626, 0.52);
+
+      labelAnchors.push(
+        { pos: A, text: 'A', color: '#0f172a' },
+        { pos: B, text: 'B', color: '#0f172a' },
+        { pos: C, text: 'C', color: '#0f172a' },
+        { pos: D, text: 'D', color: '#0f172a' },
+        { pos: E, text: 'E', color: '#dc2626' }
+      );
+
+      rebuildLabels();
+    }
+
+    function rebuildLabels() {
+      labelLayer.innerHTML = '';
+      if (!document.getElementById('chk-labels').checked) return;
+      labelAnchors.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'v-label';
+        el.textContent = item.text;
+        el.style.color = item.color;
+        labelLayer.appendChild(el);
+        item.el = el;
+      });
+    }
+
+    function projectLabels() {
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      for (const item of labelAnchors) {
+        if (!item.el) continue;
+        const p = item.pos.clone();
+        p.y += 0.9;
+        p.project(camera);
+        if (p.z > 1) {
+          item.el.style.display = 'none';
+          continue;
+        }
+        const x = (p.x * 0.5 + 0.5) * w;
+        const y = (-p.y * 0.5 + 0.5) * h;
+        item.el.style.display = 'block';
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+      }
+    }
+
+    window.setCameraPreset = function (preset) {
+      const g = computeGeometry();
+      const cx = g.AB * 0.42;
+      const cz = g.CN * 0.42;
+      controls.target.set(cx, 2.5, cz);
+      if (preset === 'top') {
+        camera.position.set(cx, 58, cz + 0.1);
+      } else if (preset === 'front') {
+        camera.position.set(g.BN - 34, 10, g.CN * 0.5);
+        controls.target.set(g.BN, 3, g.CN * 0.5);
+      } else {
+        camera.position.set(cx - 26, 26, cz + 38);
+      }
+      controls.update();
+    };
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+      projectLabels();
+    }
+
+    // --- 2D Extracted SVG Diagrams ---
+    function get2DSVG(step, g) {
+      if (step === 1) {
+        return `<svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+          <polygon points="35,98 115,98 220,24" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+          <text x="22" y="106" font-size="13" font-weight="700" fill="#0f172a">B</text>
+          <text x="112" y="114" font-size="13" font-weight="700" fill="#0f172a">D</text>
+          <text x="224" y="25" font-size="13" font-weight="700" fill="#0f172a">C</text>
+          <text x="64" y="113" font-size="11" fill="#92400e">${g.BD.toFixed(1)}</text>
+          <text x="108" y="52" font-size="11" fill="#92400e">${g.BC.toFixed(1)}</text>
+          <text x="172" y="72" font-size="11" font-weight="700" fill="#b45309">CD ≈ ${g.CD.toFixed(1)}</text>
+          <text x="54" y="90" font-size="10" fill="#b45309">${g.angDeg.toFixed(1)}°</text>
+        </svg>`;
+      }
+      if (step === 2) {
+        return `<svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+          <polygon points="28,98 232,98 106,20" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"/>
+          <text x="14" y="106" font-size="13" font-weight="700">B</text>
+          <text x="236" y="106" font-size="13" font-weight="700">A</text>
+          <text x="102" y="14" font-size="13" font-weight="700">C</text>
+          <text x="48" y="56" font-size="11" fill="#1d4ed8">${g.BC.toFixed(1)}</text>
+          <text x="172" y="54" font-size="11" fill="#1d4ed8">${g.AC.toFixed(1)}</text>
+          <text x="115" y="113" font-size="11" font-weight="700" fill="#1e40af">AB ≈ ${g.AB.toFixed(1)}</text>
+          <text x="42" y="91" font-size="10" fill="#1d4ed8">${g.angDeg.toFixed(1)}°</text>
+          <text x="184" y="91" font-size="10" font-weight="700" fill="#1d4ed8">${g.angADeg.toFixed(1)}°</text>
+        </svg>`;
+      }
+      if (step === 3) {
+        return `<svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+          <polygon points="35,96 220,96 35,28" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+          <polyline points="35,82 49,82 49,96" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="20" y="102" font-size="13" font-weight="700" fill="#dc2626">E</text>
+          <text x="224" y="102" font-size="13" font-weight="700">B</text>
+          <text x="20" y="25" font-size="13" font-weight="700">C</text>
+          <text x="118" y="112" font-size="11" fill="#991b1b">BE = ${g.BE.toFixed(1)}</text>
+          <text x="130" y="54" font-size="11" fill="#991b1b">BC = ${g.BC.toFixed(1)}</text>
+          <text x="44" y="64" font-size="11" font-weight="700" fill="#dc2626">CE = ${g.CE.toFixed(2)}</text>
+        </svg>`;
+      }
+      if (step === 4) {
+        return `<svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+          <polygon points="30,96 175,96 175,20" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+          <polyline points="161,96 161,82 175,82" fill="none" stroke="#059669" stroke-width="1.8"/>
+          <text x="16" y="102" font-size="13" font-weight="700">B</text>
+          <text x="180" y="102" font-size="13" font-weight="700" fill="#047857">N</text>
+          <text x="180" y="22" font-size="13" font-weight="700">C</text>
+          <text x="86" y="112" font-size="11" font-weight="700" fill="#047857">BN ≈ ${g.BN.toFixed(1)}</text>
+          <text x="183" y="62" font-size="11" font-weight="700" fill="#047857">CN ≈ ${g.CN.toFixed(1)}</text>
+          <text x="72" y="52" font-size="11" fill="#065f46">BC = ${g.BC.toFixed(1)}</text>
+        </svg>`;
+      }
+      if (step === 5) {
+        return `<svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+          <polygon points="30,96 225,96 95,24" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+          <line x1="95" y1="24" x2="95" y2="96" stroke="#9333ea" stroke-width="2.4"/>
+          <polyline points="95,84 107,84 107,96" fill="none" stroke="#9333ea" stroke-width="1.6"/>
+          <text x="16" y="102" font-size="13" font-weight="700">C</text>
+          <text x="229" y="102" font-size="13" font-weight="700" fill="#047857">N</text>
+          <text x="90" y="17" font-size="13" font-weight="700" fill="#dc2626">E (90°)</text>
+          <text x="91" y="112" font-size="13" font-weight="700" fill="#7e22ce">F</text>
+          <text x="102" y="66" font-size="11" font-weight="700" fill="#7e22ce">h ≈ ${g.h.toFixed(2)}</text>
+          <text x="42" y="54" font-size="11" fill="#dc2626">CE = ${g.CE.toFixed(1)}</text>
+          <text x="160" y="54" font-size="11" fill="#047857">EN ≈ ${g.EN.toFixed(1)}</text>
+        </svg>`;
+      }
+      if (step === 6) {
+        return `<svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+          <polygon points="35,96 210,96 210,24" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+          <polyline points="196,96 196,82 210,82" fill="none" stroke="#9333ea" stroke-width="1.8"/>
+          <text x="20" y="102" font-size="13" font-weight="700">D</text>
+          <text x="195" y="114" font-size="11" font-weight="700" fill="#7e22ce">F (foot)</text>
+          <text x="215" y="25" font-size="13" font-weight="700" fill="#dc2626">E</text>
+          <text x="102" y="112" font-size="11" fill="#6b21a8">Projection DF</text>
+          <text x="58" y="88" font-size="10" font-weight="700" fill="#7e22ce">∠EDF ≈ ${g.angEDF.toFixed(1)}°</text>
+        </svg>`;
+      }
+      return '';
+    }
+
+    function renderWorking(g) {
+      const titleEl = document.getElementById('work-title');
+      const bodyEl = document.getElementById('work-body');
+      const svgEl = document.getElementById('svg-cutout');
+
+      svgEl.innerHTML = get2DSVG(currentStep, g);
+
+      if (currentStep === 0) {
+        titleEl.textContent = 'Full 3D Overview — Select a Step (1–6)';
+        bodyEl.innerHTML = `<p>Click any step above to isolate one <strong>2D triangle</strong> at a time. All calculations strictly use HKDSE methods (sine/cosine rule, Pythagoras' Theorem, and area formulas).</p>`;
+      } else if (currentStep === 1) {
+        titleEl.textContent = 'Step 1 — Extract Ground △BCD to find CD';
+        bodyEl.innerHTML = `
+          <p>In ground $\\triangle BCD$, we know $BC = ${g.BC.toFixed(1)}\\text{ cm}$, $BD = ${g.BD.toFixed(1)}\\text{ cm}$, and $\\angle CBD = ${g.angDeg.toFixed(1)}^\\circ$.</p>
+          <p>By the <strong>Cosine Formula</strong>:</p>
+          <p>$$CD^2 = BC^2 + BD^2 - 2(BC)(BD)\\cos ${g.angDeg.toFixed(1)}^\\circ$$</p>
+          <p>$$CD = \\sqrt{${g.BC.toFixed(1)}^2 + ${g.BD.toFixed(1)}^2 - 2(${g.BC.toFixed(1)})(${g.BD.toFixed(1)})\\cos ${g.angDeg.toFixed(1)}^\\circ} \\approx \\mathbf{${g.CD.toFixed(1)}\\text{ cm}}$$</p>
+        `;
+      } else if (currentStep === 2) {
+        titleEl.textContent = 'Step 2 — Extract Ground △ABC for ∠BAC & Area';
+        bodyEl.innerHTML = `
+          <p>By the <strong>Sine Formula</strong> in $\\triangle ABC$:</p>
+          <p>$$\\frac{\\sin\\angle BAC}{${g.BC.toFixed(1)}} = \\frac{\\sin ${g.angDeg.toFixed(1)}^\\circ}{${g.AC.toFixed(1)}} \\implies \\angle BAC \\approx \\mathbf{${g.angADeg.toFixed(1)}^\\circ}$$</p>
+          <p>Then $\\angle ACB = 180^\\circ - ${g.angDeg.toFixed(1)}^\\circ - ${g.angADeg.toFixed(1)}^\\circ$, giving $AB \\approx ${g.AB.toFixed(1)}\\text{ cm}$ and:</p>
+          <p>$$\\text{Area of }\\triangle ABC = \\frac{1}{2}(AB)(BC)\\sin ${g.angDeg.toFixed(1)}^\\circ \\approx \\mathbf{${g.areaABC.toFixed(0)}\\text{ cm}^2}$$</p>
+        `;
+      } else if (currentStep === 3) {
+        titleEl.textContent = 'Step 3 — Extract Right-Angled △BEC to find CE';
+        bodyEl.innerHTML = `
+          <p>Since $CE \\perp \\text{plane } ABE$ and $BE$ lies in plane $ABE$, we have $\\angle BEC = 90^\\circ$.</p>
+          <p>By <strong>Pythagoras' Theorem</strong>:</p>
+          <p>$$CE = \\sqrt{BC^2 - BE^2} = \\sqrt{${g.BC.toFixed(1)}^2 - ${g.BE.toFixed(1)}^2} \\approx \\mathbf{${g.CE.toFixed(2)}\\text{ cm}}$$</p>
+        `;
+      } else if (currentStep === 4) {
+        titleEl.textContent = 'Step 4 — Locate Foot N on AB & Vertical Plane CEN';
+        bodyEl.innerHTML = `
+          <p>Drop $CN \\perp AB$ on the horizontal ground. In right-angled $\\triangle BNC$:</p>
+          <p>$$BN = BC\\cos ${g.angDeg.toFixed(1)}^\\circ \\approx \\mathbf{${g.BN.toFixed(1)}\\text{ cm}}, \\quad CN = BC\\sin ${g.angDeg.toFixed(1)}^\\circ \\approx \\mathbf{${g.CN.toFixed(1)}\\text{ cm}}$$</p>
+          <p class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+            <strong>Key observation:</strong> $BN \\approx ${g.BN.toFixed(1)}\\text{ cm}$ while $BD = ${g.BD.toFixed(1)}\\text{ cm}$, so $D \\ne N$! Also plane $CEN$ is vertical ($\\perp$ horizontal ground).
+          </p>
+        `;
+      } else if (currentStep === 5) {
+        titleEl.textContent = 'Step 5 — Altitude EF in Right-Angled △CEN';
+        bodyEl.innerHTML = `
+          <p>Since $CE \\perp \\text{plane } ABE$ and $EN$ lies in plane $ABE$, $\\angle CEN = 90^\\circ$.</p>
+          <p>$$EN = \\sqrt{CN^2 - CE^2} \\approx ${g.EN.toFixed(2)}\\text{ cm}$$</p>
+          <p>Using the area of $\\triangle CEN$ in two ways ($\\frac{1}{2}CN \\cdot h = \\frac{1}{2}CE \\cdot EN$):</p>
+          <p>$$h = \\frac{CE \\cdot EN}{CN} \\approx \\mathbf{${g.h.toFixed(2)}\\text{ cm}}$$</p>
+        `;
+      } else if (currentStep === 6) {
+        titleEl.textContent = 'Step 6 — Part (b): Angle between DE and the Ground';
+        bodyEl.innerHTML = `
+          <p class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">
+            <strong>Claim:</strong> The angle between $DE$ and the horizontal ground is $\\angle CDE$. — <strong>Disagree!</strong>
+          </p>
+          <p>The foot $F$ of the perpendicular from $E$ to the ground lies on $CN$. Because $D \\ne N$ ($BD = ${g.BD.toFixed(1)}\\text{ cm} \\ne BN \\approx ${g.BN.toFixed(1)}\\text{ cm}$), $F$ does <strong>not</strong> lie on $CD$.</p>
+          <p>Therefore, the projection of $DE$ on the ground is $DF$ (purple), not $CD$ (amber). The true angle is $\\angle EDF \\approx ${g.angEDF.toFixed(1)}^\\circ$ (whereas $\\angle CDE \\approx ${g.angCDE.toFixed(1)}^\\circ$).</p>
+        `;
+      }
+
+      if (window.renderMathInElement) {
+        window.renderMathInElement(bodyEl, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+    }
+
+    function renderAnswers(g) {
+      const items = [
+        { step: 1, label: '(a)(i) CD', val: `${g.CD.toFixed(1)} cm` },
+        { step: 2, label: '(a)(ii) ∠BAC', val: `${g.angADeg.toFixed(1)}°` },
+        { step: 2, label: '(a)(iii) Area △ABC', val: `${g.areaABC.toFixed(0)} cm²` },
+        { step: 5, label: '(a)(iv) Height of E', val: `${g.h.toFixed(2)} cm` },
+        { step: 6, label: '(b) Claim (angle = ∠CDE)', val: 'Disagree (F lies on CN, not CD)', wide: true }
+      ];
+      document.getElementById('answers-grid').innerHTML = items.map(it => {
+        const shown = unlocked.has(it.step);
+        return `
+          <div class="${it.wide ? 'sm:col-span-2' : ''} p-2.5 rounded-xl border ${shown ? 'bg-blue-50/60 border-blue-200' : 'bg-slate-50 border-slate-200'}">
+            <div class="text-slate-500 font-medium">${it.label}</div>
+            <div class="font-bold text-slate-900 mt-0.5">${shown ? it.val : '…'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStepButtons() {
+      document.getElementById('step-buttons').innerHTML = STEP_META.map(s => `
+        <button
+          onclick="selectStep(${s.id})"
+          class="step-btn w-full text-left px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2.5 cursor-pointer ${currentStep === s.id ? 'active' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'}"
+        >
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${currentStep === s.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">${s.id}</span>
+          <span class="truncate">${s.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function updateDefaultsBadge() {
+      const isDef = Object.keys(DEFAULTS).every(k => Math.abs(state[k] - DEFAULTS[k]) < 1e-6);
+      document.getElementById('defaults-badge').classList.toggle('hidden', !isDef);
+    }
+
+    window.updateScene = function () {
+      const g = computeGeometry();
+      const noteEl = document.getElementById('clamp-note');
+      if (g.notes.length) {
+        noteEl.textContent = g.notes.join(' ');
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      document.getElementById('val-AC').textContent = g.AC.toFixed(1);
+      document.getElementById('val-BC').textContent = g.BC.toFixed(1);
+      document.getElementById('val-BD').textContent = g.BD.toFixed(1);
+      document.getElementById('val-BE').textContent = g.BE.toFixed(1);
+      document.getElementById('val-ang').textContent = g.angDeg.toFixed(1) + '°';
+
+      updateDefaultsBadge();
+      build3D(g);
+      renderStepButtons();
+      renderWorking(g);
+      renderAnswers(g);
+    };
+
+    window.onSliderChange = function () {
+      state.AC = parseFloat(document.getElementById('sl-AC').value);
+      state.BC = parseFloat(document.getElementById('sl-BC').value);
+      state.BD = parseFloat(document.getElementById('sl-BD').value);
+      state.BE = parseFloat(document.getElementById('sl-BE').value);
+      state.angDeg = parseFloat(document.getElementById('sl-ang').value);
+      window.updateScene();
+    };
+
+    window.restoreDefaults = function () {
+      state = { ...DEFAULTS };
+      document.getElementById('sl-AC').value = DEFAULTS.AC;
+      document.getElementById('sl-BC').value = DEFAULTS.BC;
+      document.getElementById('sl-BD').value = DEFAULTS.BD;
+      document.getElementById('sl-BE').value = DEFAULTS.BE;
+      document.getElementById('sl-ang').value = DEFAULTS.angDeg;
+      window.updateScene();
+    };
+
+    window.selectStep = function (n) {
+      currentStep = n;
+      if (n > 0) unlocked.add(n);
+      window.updateScene();
+    };
+    window.nextStep = function () {
+      window.selectStep(currentStep < 6 ? currentStep + 1 : 6);
+    };
+    window.prevStep = function () {
+      window.selectStep(currentStep > 1 ? currentStep - 1 : 0);
+    };
+    window.showAllSteps = function () {
+      [1, 2, 3, 4, 5, 6].forEach(n => unlocked.add(n));
+      if (currentStep === 0) currentStep = 6;
+      window.updateScene();
+    };
+    window.resetSteps = function () {
+      currentStep = 0;
+      unlocked.clear();
+      window.updateScene();
+    };
+
+    // Wait for KaTeX auto-render on initial load
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+      window.updateScene();
+      window.setCameraPreset('default');
+      animate();
+    });
+  </script>
+</body>
+</html>
