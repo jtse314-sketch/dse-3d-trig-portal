@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE 2018 Paper 1 — Question 17 (Paper Folding)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-radius: 0.75rem;
+    }
+    @media (max-width: 640px) {
+      #canvas-wrap { height: 340px; }
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .v-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .step-btn { transition: all 0.15s ease; }
+    .step-btn.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Header Banner -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900">HKDSE 2018 Paper 1 — Question 17</h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Parallelogram paper card $ABCD$ ($AB = 60\text{ cm}$, $\angle ABD = 20^\circ$, $\angle BAD = 120^\circ$) folded along diagonal $BD$ so that $AC = 40\text{ cm}$.
+          </p>
+        </div>
+        <span id="exam-badge" class="self-start sm:self-center inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+          <span>✓</span> Exam state ($AC = 40\text{ cm}$)
+        </span>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: 3D Viewport + Folding Animation + Controls -->
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="text-xs sm:text-sm font-bold text-slate-800">
+              3D Folding Model <span class="font-normal text-slate-500">(drag to rotate · scroll to zoom)</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setCameraPreset('default')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer">3D Default</button>
+              <button onclick="setCameraPreset('top')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer">Top View</button>
+              <button onclick="setCameraPreset('axis')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer">Along BD</button>
+            </div>
+          </div>
+
+          <div id="canvas-wrap">
+            <div id="label-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          </div>
+
+          <!-- Legend & Toggles -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-slate-600">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-400 inline-block"></span>Plane $ABD$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>Plane $BCD$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600 inline-block"></span>Dihedral $\angle CPQ$</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-600 inline-block"></span>$AC$</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chk-labels" type="checkbox" checked onchange="updateScene()" class="rounded accent-blue-600" />
+                <span>Labels</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chk-aux" type="checkbox" checked onchange="updateScene()" class="rounded accent-blue-600" />
+                <span>Perpendiculars ($P, Q$)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chk-wire" type="checkbox" onchange="updateScene()" class="rounded accent-blue-600" />
+                <span>Wireframe</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paper-Folding Animation Controls -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Paper-Folding Animation (Along $BD$)</h2>
+              <p class="text-xs text-slate-500">Slide from flat parallelogram ($180^\circ$) to folded 3D card and watch $AC$ change live.</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="play-btn" onclick="togglePlay()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">▶ Play Fold</button>
+              <button onclick="setFlat()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Flat Net</button>
+              <button onclick="setExamFold()" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-700 cursor-pointer">Exam ($AC=40$)</button>
+            </div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between font-semibold">
+              <span>Dihedral Angle $\angle CPQ$ between Planes $ABD$ &amp; $BCD$</span>
+              <span id="val-theta" class="text-purple-700">71.9°</span>
+            </div>
+            <input id="sl-theta" type="range" min="20" max="180" step="0.1" value="71.91" oninput="onFoldSlider()" class="w-full accent-purple-600" />
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>Folded tightly ($20^\circ$)</span>
+              <span class="font-semibold text-red-600">Current $AC = <span id="val-AC">40.0</span>\text{ cm}$</span>
+              <span>Flat parallelogram ($180^\circ$)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 2D-Triangle Steps + Working + Answers -->
+      <div class="lg:col-span-5 space-y-4 min-w-0">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-slate-900">2D-Triangle Steps (One by One)</h2>
+            <div class="flex gap-1.5">
+              <button onclick="prevStep()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold cursor-pointer">← Prev</button>
+              <button onclick="nextStep()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Next →</button>
+              <button onclick="showAllSteps()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold cursor-pointer">Show all</button>
+              <button onclick="resetSteps()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold cursor-pointer">Reset</button>
+            </div>
+          </div>
+          <div id="step-buttons" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Working & 2D Cutout -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <h3 id="work-title" class="text-sm font-bold text-slate-900 mb-2">Select a step above</h3>
+          <div id="svg-cutout" class="mb-3 flex justify-center"></div>
+          <div id="work-body" class="text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+            Click any step (1–5) to isolate its 2D triangle in the 3D view and see the HKDSE working (Sine Formula &amp; Cosine Formula only — zero 3D vectors).
+          </div>
+        </div>
+
+        <!-- Answers Summary -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+          <h3 class="text-sm font-bold text-slate-900 mb-2.5">Answers Summary (at Exam State $AC = 40\text{ cm}$)</h3>
+          <div id="answers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Exact HKDSE 2018 Q17 constants
+    const AB = 60;
+    const angABD = 20 * Math.PI / 180;
+    const angBAD = 120 * Math.PI / 180;
+    const angADB = 40 * Math.PI / 180;
+
+    const AD = (AB * Math.sin(angABD)) / Math.sin(angADB); // 31.925333
+    const BC = AD;
+    const BD = (AB * Math.sin(angBAD)) / Math.sin(angADB); // 80.837781
+
+    // Foot P of perpendicular from C to BD (in plane BCD, ∠CBD = 40°)
+    const BP = BC * Math.cos(angADB); // 24.456224
+    const CP = BC * Math.sin(angADB); // 20.521209
+
+    // Point Q on AB such that PQ ⊥ BD (in plane ABD, ∠QBP = 20°)
+    const BQ = BP / Math.cos(angABD); // 26.025770
+    const PQ = BP * Math.tan(angABD); // 8.901338
+
+    // Foot E of perpendicular from A to BD
+    const BE = AB * Math.cos(angABD); // 56.381557
+    const AE = AB * Math.sin(angABD); // 20.521209
+
+    // Exam state dihedral angle when AC = 40
+    const examCosABC = (AB * AB + BC * BC - 40 * 40) / (2 * AB * BC);
+    const examAngABC = Math.acos(examCosABC) * 180 / Math.PI; // 37.9922°
+    const examCQ2 = BC * BC + BQ * BQ - 2 * BC * BQ * examCosABC;
+    const examCQ = Math.sqrt(examCQ2); // 19.6707
+    const examCosTheta = (CP * CP + PQ * PQ - examCQ2) / (2 * CP * PQ);
+    const EXAM_THETA = Math.acos(examCosTheta) * 180 / Math.PI; // 71.9129°
+
+    let thetaDeg = EXAM_THETA;
+    let currentStep = 0;
+    let unlocked = new Set();
+    let playing = false;
+    let playDir = -1;
+
+    const STEP_META = [
+      { id: 1, label: '(a) Flat △ABD → AD (Sine Formula)' },
+      { id: 2, label: '(b)(i) Folded △ABC → ∠ABC (Cosine Formula)' },
+      { id: 3, label: '(b)(ii) Drop CP ⊥ BD & PQ ⊥ BD (Find CP, BQ, PQ)' },
+      { id: 4, label: '(b)(ii) Extract △CBQ → CQ (Cosine Formula)' },
+      { id: 5, label: '(b)(ii) Extract △CPQ → Dihedral ∠CPQ' }
+    ];
+
+    // --- Three.js Setup ---
+    const wrap = document.getElementById('canvas-wrap');
+    const labelLayer = document.getElementById('label-layer');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(38, 1.5, 0.1, 600);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    wrap.insertBefore(renderer.domElement, labelLayer);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+    dirLight.position.set(40, 75, 50);
+    scene.add(dirLight);
+
+    const grid = new THREE.GridHelper(140, 28, 0xcbd5e1, 0xe2e8f0);
+    grid.position.set(40, -0.05, 5);
+    scene.add(grid);
+
+    const root = new THREE.Group();
+    scene.add(root);
+    let labelAnchors = [];
+
+    function resizeRenderer() {
+      const w = wrap.clientWidth || 320;
+      const h = wrap.clientHeight || 340;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    new ResizeObserver(resizeRenderer).observe(wrap);
+    resizeRenderer();
+
+    function computeFoldState() {
+      const th = thetaDeg * Math.PI / 180;
+      const B = new THREE.Vector3(0, 0, 0);
+      const D = new THREE.Vector3(BD, 0, 0);
+      const P = new THREE.Vector3(BP, 0, 0);
+      const C = new THREE.Vector3(BP, 0, CP);
+      const A = new THREE.Vector3(BE, AE * Math.sin(th), AE * Math.cos(th));
+      const Q = new THREE.Vector3(BP, PQ * Math.sin(th), PQ * Math.cos(th));
+
+      const AC = A.distanceTo(C);
+      const CQ = C.distanceTo(Q);
+      const cosABC = (AB * AB + BC * BC - AC * AC) / (2 * AB * BC);
+      const angABC = Math.acos(Math.min(1, Math.max(-1, cosABC))) * 180 / Math.PI;
+
+      return { AC, CQ, angABC, pts: { A, B, C, D, P, Q } };
+    }
+
+    function clearGroup(g) {
+      while (g.children.length) {
+        const c = g.children[0];
+        g.remove(c);
+        if (c.geometry) c.geometry.dispose();
+        if (c.material) {
+          if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+          else c.material.dispose();
+        }
+      }
+    }
+
+    function addLine(p1, p2, color, dashed = false) {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({ color, dashSize: 1.5, gapSize: 0.9 })
+        : new THREE.LineBasicMaterial({ color });
+      const line = new THREE.Line(geo, mat);
+      if (dashed) line.computeLineDistances();
+      root.add(line);
+    }
+
+    function addThickEdge(p1, p2, color, radius = 0.28) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 1e-4) return;
+      const geo = new THREE.CylinderGeometry(radius, radius, len, 10);
+      const mat = new THREE.MeshBasicMaterial({ color });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      root.add(mesh);
+    }
+
+    function addFace(p1, p2, p3, color, opacity = 0.3, wireframe = false) {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2, p3]);
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshLambertMaterial({
+        color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, wireframe
+      });
+      root.add(new THREE.Mesh(geo, mat));
+    }
+
+    function addPoint(p, color, r = 0.85) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 16, 16),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      mesh.position.copy(p);
+      root.add(mesh);
+    }
+
+    function addRightAngleMarker(corner, pA, pB, color, size = 2.6) {
+      const u = new THREE.Vector3().subVectors(pA, corner).normalize().multiplyScalar(size);
+      const v = new THREE.Vector3().subVectors(pB, corner).normalize().multiplyScalar(size);
+      const pts = [corner.clone().add(u), corner.clone().add(u).add(v), corner.clone().add(v)];
+      root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color })));
+    }
+
+    function addAngleArc(vertex, p1, p2, color, radius = 5.2) {
+      const u = new THREE.Vector3().subVectors(p1, vertex).normalize();
+      const v = new THREE.Vector3().subVectors(p2, vertex).normalize();
+      const pts = [];
+      for (let i = 0; i <= 20; i++) {
+        const dir = u.clone().lerp(v, i / 20).normalize().multiplyScalar(radius);
+        pts.push(vertex.clone().add(dir));
+      }
+      root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color })));
+    }
+
+    function build3D(g) {
+      clearGroup(root);
+      labelAnchors = [];
+      const { A, B, C, D, P, Q } = g.pts;
+      const showAux = document.getElementById('chk-aux').checked || currentStep >= 3;
+      const wire = document.getElementById('chk-wire').checked;
+      const dim = currentStep > 0 ? 0.14 : 0.30;
+
+      // Two main triangular faces of the folded parallelogram
+      addFace(A, B, D, 0x3b82f6, currentStep === 1 ? 0.42 : dim, wire);
+      addFace(B, C, D, 0xf59e0b, currentStep === 0 ? 0.30 : dim, wire);
+
+      // Core edges
+      addLine(A, B, 0x1d4ed8);
+      addLine(A, D, 0x1d4ed8);
+      addLine(B, C, 0xb45309);
+      addLine(C, D, 0xb45309);
+      addThickEdge(B, D, 0x0f172a, 0.32); // Fold hinge BD
+      addLine(A, C, 0xdc2626, true);
+
+      // Step-specific 2D triangle highlights
+      if (currentStep === 1) {
+        addThickEdge(A, B, 0x2563eb, 0.36);
+        addThickEdge(A, D, 0x2563eb, 0.36);
+        addThickEdge(B, D, 0x2563eb, 0.36);
+        addAngleArc(B, A, D, 0x2563eb, 8);
+        addAngleArc(A, B, D, 0x2563eb, 6);
+      } else if (currentStep === 2) {
+        addFace(A, B, C, 0xef4444, 0.32, false);
+        addThickEdge(A, B, 0xdc2626, 0.36);
+        addThickEdge(B, C, 0xdc2626, 0.36);
+        addThickEdge(A, C, 0xdc2626, 0.38);
+        addAngleArc(B, A, C, 0xdc2626, 8);
+      } else if (currentStep === 3) {
+        addFace(B, C, P, 0x10b981, 0.34, false);
+        addFace(B, P, Q, 0x6366f1, 0.34, false);
+        addThickEdge(C, P, 0x059669, 0.34);
+        addThickEdge(P, Q, 0x4f46e5, 0.34);
+        addRightAngleMarker(P, C, D, 0x059669, 2.8);
+        addRightAngleMarker(P, Q, D, 0x4f46e5, 2.6);
+      } else if (currentStep === 4) {
+        addFace(C, B, Q, 0x10b981, 0.38, false);
+        addThickEdge(B, C, 0x059669, 0.36);
+        addThickEdge(B, Q, 0x059669, 0.36);
+        addThickEdge(C, Q, 0x059669, 0.38);
+        addAngleArc(B, C, Q, 0x059669, 7);
+      } else if (currentStep === 5) {
+        addFace(C, P, Q, 0x9333ea, 0.44, false);
+        addThickEdge(C, P, 0x7e22ce, 0.38);
+        addThickEdge(P, Q, 0x7e22ce, 0.38);
+        addThickEdge(C, Q, 0x7e22ce, 0.36);
+        addRightAngleMarker(P, C, D, 0x7e22ce, 2.8);
+        addRightAngleMarker(P, Q, D, 0x7e22ce, 2.6);
+        addAngleArc(P, C, Q, 0x9333ea, 5.4);
+      }
+
+      // Auxiliaries P, Q
+      if (showAux) {
+        addLine(C, P, 0x7e22ce);
+        addLine(P, Q, 0x7e22ce);
+        addLine(C, Q, 0x9333ea, true);
+        addPoint(P, 0x7e22ce, 0.78);
+        addPoint(Q, 0x7e22ce, 0.78);
+        labelAnchors.push(
+          { pos: P, text: 'P', color: '#7e22ce' },
+          { pos: Q, text: 'Q', color: '#7e22ce' }
+        );
+      }
+
+      // Vertices
+      addPoint(A, 0x1d4ed8, 0.95);
+      addPoint(B, 0x0f172a, 0.9);
+      addPoint(C, 0xdc2626, 0.95);
+      addPoint(D, 0x0f172a, 0.9);
+
+      labelAnchors.push(
+        { pos: A, text: 'A', color: '#1d4ed8' },
+        { pos: B, text: 'B', color: '#0f172a' },
+        { pos: C, text: 'C', color: '#dc2626' },
+        { pos: D, text: 'D', color: '#0f172a' }
+      );
+      rebuildLabels();
+    }
+
+    function rebuildLabels() {
+      labelLayer.innerHTML = '';
+      if (!document.getElementById('chk-labels').checked) return;
+      labelAnchors.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'v-label';
+        el.textContent = item.text;
+        el.style.color = item.color;
+        labelLayer.appendChild(el);
+        item.el = el;
+      });
+    }
+
+    function projectLabels() {
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      for (const item of labelAnchors) {
+        if (!item.el) continue;
+        const p = item.pos.clone();
+        p.y += 2.2;
+        p.project(camera);
+        if (p.z > 1) {
+          item.el.style.display = 'none';
+          continue;
+        }
+        item.el.style.display = 'block';
+        item.el.style.left = `${(p.x * 0.5 + 0.5) * w}px`;
+        item.el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      }
+    }
+
+    window.setCameraPreset = function (preset) {
+      controls.target.set(38, 6, 6);
+      if (preset === 'top') {
+        camera.position.set(38, 128, 6.1);
+      } else if (preset === 'axis') {
+        camera.position.set(-45, 22, 16);
+        controls.target.set(BP, 6, 8);
+      } else {
+        camera.position.set(16, 48, 86);
+      }
+      controls.update();
+    };
+
+    function get2DSVG(step, g) {
+      if (step === 1) {
+        return `<svg viewBox="0 0 265 115" class="w-full max-w-[265px] h-auto">
+          <polygon points="22,95 242,95 168,26" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"/>
+          <text x="10" y="102" font-size="13" font-weight="700">B</text>
+          <text x="246" y="102" font-size="13" font-weight="700">D</text>
+          <text x="164" y="18" font-size="13" font-weight="700" fill="#1d4ed8">A (120°)</text>
+          <text x="72" y="54" font-size="11" fill="#1d4ed8">AB = 60</text>
+          <text x="205" y="55" font-size="11" font-weight="700" fill="#1e40af">AD ≈ 31.9</text>
+          <text x="45" y="88" font-size="10" fill="#1d4ed8">20°</text>
+          <text x="206" y="88" font-size="10" fill="#1d4ed8">40°</text>
+        </svg>`;
+      }
+      if (step === 2) {
+        return `<svg viewBox="0 0 265 115" class="w-full max-w-[265px] h-auto">
+          <polygon points="25,95 235,95 115,24" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+          <text x="12" y="102" font-size="13" font-weight="700">B</text>
+          <text x="239" y="102" font-size="13" font-weight="700" fill="#1d4ed8">A</text>
+          <text x="110" y="17" font-size="13" font-weight="700" fill="#dc2626">C</text>
+          <text x="115" y="110" font-size="11" fill="#991b1b">AB = 60</text>
+          <text x="38" y="54" font-size="11" fill="#991b1b">BC ≈ 31.9</text>
+          <text x="180" y="54" font-size="11" font-weight="700" fill="#dc2626">AC = ${g.AC.toFixed(1)}</text>
+          <text x="46" y="87" font-size="10" font-weight="700" fill="#dc2626">${g.angABC.toFixed(1)}°</text>
+        </svg>`;
+      }
+      if (step === 3) {
+        return `<svg viewBox="0 0 265 115" class="w-full max-w-[265px] h-auto">
+          <polygon points="25,95 165,95 165,24" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+          <polyline points="153,95 153,83 165,83" fill="none" stroke="#059669" stroke-width="1.6"/>
+          <text x="12" y="102" font-size="12" font-weight="700">B</text>
+          <text x="170" y="102" font-size="12" font-weight="700" fill="#7e22ce">P</text>
+          <text x="170" y="25" font-size="12" font-weight="700" fill="#dc2626">C</text>
+          <text x="72" y="110" font-size="10" fill="#047857">BP ≈ 24.5</text>
+          <text x="174" y="64" font-size="10" font-weight="700" fill="#047857">CP ≈ 20.5</text>
+          <text x="58" y="52" font-size="10" fill="#065f46">BC ≈ 31.9 (40°)</text>
+        </svg>`;
+      }
+      if (step === 4) {
+        return `<svg viewBox="0 0 265 115" class="w-full max-w-[265px] h-auto">
+          <polygon points="28,95 220,95 128,24" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+          <text x="14" y="102" font-size="13" font-weight="700">B</text>
+          <text x="224" y="102" font-size="13" font-weight="700" fill="#7e22ce">Q</text>
+          <text x="123" y="17" font-size="13" font-weight="700" fill="#dc2626">C</text>
+          <text x="108" y="110" font-size="11" fill="#047857">BQ ≈ 26.0</text>
+          <text x="45" y="54" font-size="11" fill="#047857">BC ≈ 31.9</text>
+          <text x="176" y="54" font-size="11" font-weight="700" fill="#047857">CQ ≈ ${g.CQ.toFixed(1)}</text>
+          <text x="48" y="87" font-size="10" fill="#047857">${g.angABC.toFixed(1)}°</text>
+        </svg>`;
+      }
+      if (step === 5) {
+        return `<svg viewBox="0 0 265 115" class="w-full max-w-[265px] h-auto">
+          <polygon points="35,95 220,95 105,24" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.2"/>
+          <text x="18" y="102" font-size="13" font-weight="700" fill="#7e22ce">P</text>
+          <text x="224" y="102" font-size="13" font-weight="700" fill="#dc2626">C</text>
+          <text x="100" y="17" font-size="13" font-weight="700" fill="#7e22ce">Q</text>
+          <text x="106" y="110" font-size="11" fill="#6b21a8">CP ≈ 20.5</text>
+          <text x="38" y="54" font-size="11" fill="#6b21a8">PQ ≈ 8.90</text>
+          <text x="166" y="54" font-size="11" fill="#6b21a8">CQ ≈ ${g.CQ.toFixed(1)}</text>
+          <text x="56" y="86" font-size="11" font-weight="700" fill="#7e22ce">∠CPQ ≈ ${thetaDeg.toFixed(1)}°</text>
+        </svg>`;
+      }
+      return '';
+    }
+
+    function renderWorking(g) {
+      const titleEl = document.getElementById('work-title');
+      const bodyEl = document.getElementById('work-body');
+      document.getElementById('svg-cutout').innerHTML = get2DSVG(currentStep, g);
+
+      if (currentStep === 0) {
+        titleEl.textContent = 'Full 3D Paper-Folding Overview';
+        bodyEl.innerHTML = `<p>Use the <strong>Paper-Folding Animation</strong> slider to fold parallelogram $ABCD$ along $BD$, or click Steps 1–5 to solve each part using 2D triangles.</p>`;
+      } else if (currentStep === 1) {
+        titleEl.textContent = 'Step 1 — Part (a): Find AD in △ABD';
+        bodyEl.innerHTML = `
+          <p>In $\\triangle ABD$, $\\angle ADB = 180^\\circ - 120^\\circ - 20^\\circ = 40^\\circ$.</p>
+          <p>By the <strong>Sine Formula</strong>:</p>
+          <p>$$\\frac{AD}{\\sin 20^\\circ} = \\frac{60}{\\sin 40^\\circ} \\implies AD = \\frac{60\\sin 20^\\circ}{\\sin 40^\\circ} \\approx \\mathbf{31.9\\text{ cm}}$$</p>
+          <p class="text-xs text-slate-500">Since $ABCD$ is a parallelogram, $BC = AD \\approx 31.925\\text{ cm}$ and $\\angle CBD = \\angle ADB = 40^\\circ$.</p>
+        `;
+      } else if (currentStep === 2) {
+        titleEl.textContent = 'Step 2 — Part (b)(i): Find ∠ABC in △ABC';
+        bodyEl.innerHTML = `
+          <p>In folded $\\triangle ABC$, $AB = 60\\text{ cm}$, $BC \\approx 31.925\\text{ cm}$, and $AC = ${g.AC.toFixed(1)}\\text{ cm}$.</p>
+          <p>By the <strong>Cosine Formula</strong>:</p>
+          <p>$$\\cos\\angle ABC = \\frac{60^2 + 31.925^2 - ${g.AC.toFixed(1)}^2}{2(60)(31.925)} \\implies \\angle ABC \\approx \\mathbf{${g.angABC.toFixed(1)}^\\circ}$$</p>
+        `;
+      } else if (currentStep === 3) {
+        titleEl.textContent = 'Step 3 — Part (b)(ii): Draw Perpendiculars CP & PQ to BD';
+        bodyEl.innerHTML = `
+          <p>The line of intersection of planes $ABD$ and $BCD$ is $BD$. Drop $CP \\perp BD$ (in plane $BCD$) and draw $PQ \\perp BD$ (in plane $ABD$, meeting $AB$ at $Q$).</p>
+          <p>In right $\\triangle BCP$: $BP = BC\\cos 40^\\circ \\approx 24.456\\text{ cm}$, $CP = BC\\sin 40^\\circ \\approx 20.521\\text{ cm}$.</p>
+          <p>In right $\\triangle BPQ$: $BQ = \\frac{BP}{\\cos 20^\\circ} \\approx 26.026\\text{ cm}$, $PQ = BP\\tan 20^\\circ \\approx 8.901\\text{ cm}$.</p>
+        `;
+      } else if (currentStep === 4) {
+        titleEl.textContent = 'Step 4 — Part (b)(ii): Find CQ in △CBQ';
+        bodyEl.innerHTML = `
+          <p>In $\\triangle CBQ$, we have $BC \\approx 31.925\\text{ cm}$, $BQ \\approx 26.026\\text{ cm}$, and $\\angle CBQ = \\angle ABC \\approx ${g.angABC.toFixed(2)}^\\circ$.</p>
+          <p>By the <strong>Cosine Formula</strong>:</p>
+          <p>$$CQ = \\sqrt{BC^2 + BQ^2 - 2(BC)(BQ)\\cos\\angle ABC} \\approx \\mathbf{${g.CQ.toFixed(2)}\\text{ cm}}$$</p>
+        `;
+      } else if (currentStep === 5) {
+        titleEl.textContent = 'Step 5 — Part (b)(ii): Dihedral Angle ∠CPQ in △CPQ';
+        bodyEl.innerHTML = `
+          <p>Since $CP \\perp BD$ and $PQ \\perp BD$, the required angle between plane $ABD$ and plane $BCD$ is $\\angle CPQ$.</p>
+          <p>By the <strong>Cosine Formula</strong> in $\\triangle CPQ$:</p>
+          <p>$$\\cos\\angle CPQ = \\frac{CP^2 + PQ^2 - CQ^2}{2(CP)(PQ)} \\implies \\angle CPQ \\approx \\mathbf{${thetaDeg.toFixed(1)}^\\circ}$$</p>
+        `;
+      }
+
+      if (window.renderMathInElement) {
+        window.renderMathInElement(bodyEl, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+    }
+
+    function renderAnswers() {
+      const items = [
+        { step: 1, label: '(a) Length of AD', val: `${AD.toFixed(1)} cm` },
+        { step: 2, label: '(b)(i) ∠ABC', val: `${examAngABC.toFixed(1)}°` },
+        { step: 5, label: '(b)(ii) Angle between planes ABD & BCD', val: `${EXAM_THETA.toFixed(1)}°`, wide: true }
+      ];
+      document.getElementById('answers-grid').innerHTML = items.map(it => {
+        const shown = unlocked.has(it.step);
+        return `
+          <div class="${it.wide ? 'sm:col-span-2' : ''} p-2.5 rounded-xl border ${shown ? 'bg-blue-50/60 border-blue-200' : 'bg-slate-50 border-slate-200'}">
+            <div class="text-slate-500 font-medium">${it.label}</div>
+            <div class="font-bold text-slate-900 mt-0.5">${shown ? it.val : '…'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStepButtons() {
+      document.getElementById('step-buttons').innerHTML = STEP_META.map(s => `
+        <button
+          onclick="selectStep(${s.id})"
+          class="step-btn w-full text-left px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2.5 cursor-pointer ${currentStep === s.id ? 'active' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'}"
+        >
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${currentStep === s.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">${s.id}</span>
+          <span class="truncate">${s.label}</span>
+        </button>
+      `).join('');
+    }
+
+    window.updateScene = function () {
+      const g = computeFoldState();
+      document.getElementById('val-theta').textContent = thetaDeg.toFixed(1) + '°';
+      document.getElementById('val-AC').textContent = g.AC.toFixed(1);
+      document.getElementById('sl-theta').value = thetaDeg.toFixed(2);
+      document.getElementById('exam-badge').classList.toggle('hidden', Math.abs(g.AC - 40) > 0.25);
+
+      build3D(g);
+      renderStepButtons();
+      renderWorking(g);
+      renderAnswers();
+    };
+
+    window.onFoldSlider = function () {
+      playing = false;
+      document.getElementById('play-btn').textContent = '▶ Play Fold';
+      thetaDeg = parseFloat(document.getElementById('sl-theta').value);
+      window.updateScene();
+    };
+
+    window.togglePlay = function () {
+      playing = !playing;
+      document.getElementById('play-btn').textContent = playing ? '⏸ Pause' : '▶ Play Fold';
+      if (playing && thetaDeg <= EXAM_THETA + 0.5) {
+        thetaDeg = 180;
+        playDir = -1;
+      }
+    };
+
+    window.setFlat = function () {
+      playing = false;
+      document.getElementById('play-btn').textContent = '▶ Play Fold';
+      thetaDeg = 180;
+      window.updateScene();
+    };
+
+    window.setExamFold = function () {
+      playing = false;
+      document.getElementById('play-btn').textContent = '▶ Play Fold';
+      thetaDeg = EXAM_THETA;
+      window.updateScene();
+    };
+
+    window.selectStep = function (n) {
+      currentStep = n;
+      if (n > 0) unlocked.add(n);
+      window.updateScene();
+    };
+    window.nextStep = function () { window.selectStep(currentStep < 5 ? currentStep + 1 : 5); };
+    window.prevStep = function () { window.selectStep(currentStep > 1 ? currentStep - 1 : 0); };
+    window.showAllSteps = function () {
+      [1, 2, 3, 4, 5].forEach(n => unlocked.add(n));
+      if (currentStep === 0) currentStep = 5;
+      window.updateScene();
+    };
+    window.resetSteps = function () {
+      currentStep = 0;
+      unlocked.clear();
+      window.updateScene();
+    };
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (playing) {
+        thetaDeg += playDir * 0.45;
+        if (thetaDeg <= EXAM_THETA) {
+          thetaDeg = EXAM_THETA;
+          playing = false;
+          document.getElementById('play-btn').textContent = '▶ Play Fold';
+        }
+        window.updateScene();
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      projectLabels();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+      window.updateScene();
+      window.setCameraPreset('default');
+      animate();
+    });
+  </script>
+</body>
+</html>

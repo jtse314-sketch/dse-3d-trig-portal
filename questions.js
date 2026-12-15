@@ -23,5 +23,21 @@ window.PORTAL_DATA_FALLBACK = {
       "addedAt": "2026-12-15"
     }
   ],
-  "studentQuestions": []
+  "studentQuestions": [
+    {
+      "id": "dse-2018-q17",
+      "title": "HKDSE 2018 Paper 1 — Question 17 (Parallelogram Paper Folding)",
+      "subtitle": "Parallelogram ABCD folded along diagonal BD until AC = 40 cm; find AD, ∠ABC, and the angle between planes ABD and BCD.",
+      "stuckNote": "Finding ∠ABC and the angle between planes ABD and BCD after folding parallelogram ABCD along BD.",
+      "topics": [
+        "Paper Folding",
+        "Angle Between Two Planes",
+        "Sine & Cosine Formula"
+      ],
+      "status": "draft",
+      "file": "questions/dse-2018-q17.html",
+      "addedAt": "2026-12-15",
+      "meTooCount": 1
+    }
+  ]
 };
