@@ -236,7 +236,7 @@
             Fill in the details below, tap <strong>Open Email &amp; Attach Photo</strong>, and snap a picture of your question. Our AI monitors this inbox, creates an interactive 3D visualizer, and automatically adds it to <strong>Tab 2 (Learning Difficulties)</strong>!
           </p>
 
-          <form id="submit-helper-form" class="mt-5 space-y-4" onsubmit="openMailto(event)">
+          <form id="submit-helper-form" class="mt-5 space-y-4" onsubmit="openGmailCompose(event)" oninput="syncMailtoLink()">
             <div>
               <label for="q-source" class="block text-xs font-semibold text-slate-700 mb-1">
                 Question Title / Source <span class="text-rose-500">*</span>
@@ -299,8 +299,16 @@
                 class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer inline-flex items-center gap-2"
               >
                 <span>✉️</span>
-                <span>Open Email &amp; Attach Photo</span>
+                <span>Open in Gmail &amp; Attach Photo</span>
               </button>
+              <a
+                id="mailto-fallback-link"
+                href="#"
+                class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <span>📱</span>
+                <span>Mail App (Phone/iPad)</span>
+              </a>
               <button
                 type="button"
                 onclick="copyEmailDetails()"
@@ -310,6 +318,7 @@
                 <span id="copy-btn-label">Copy Email Details</span>
               </button>
             </div>
+            <p id="submit-status-msg" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
           </form>
 
           <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
@@ -368,6 +377,7 @@
         localStorage.setItem('dse3d_votes', JSON.stringify(votes));
       } catch {}
       renderStudentList();
+      syncMailtoLink();
     }
 
     function switchTab(tab) {
@@ -508,11 +518,23 @@
       return { email, subject, body };
     }
 
-    function openMailto(ev) {
+    function syncMailtoLink() {
+      if (!portalData) return;
+      const { email, subject, body } = buildEmailPayload();
+      const link = document.getElementById('mailto-fallback-link');
+      if (link) {
+        link.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+    }
+
+    function openGmailCompose(ev) {
       ev.preventDefault();
       const { email, subject, body } = buildEmailPayload();
-      const url = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = url;
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      const msg = document.getElementById('submit-status-msg');
+      msg.textContent = '✓ Opened Gmail Compose in a new tab — remember to click the paperclip (📎) icon to attach your question photo before sending!';
+      msg.classList.remove('hidden');
     }
 
     async function copyEmailDetails() {
@@ -560,6 +582,7 @@
       }
 
       renderStudentList();
+      syncMailtoLink();
     }
 
     initPortal();
